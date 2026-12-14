@@ -1,0 +1,61 @@
+
+@host = http://localhost:3000/v1
+
+### อ่านหนังสือพร้อมแบ่งหน้า
+GET {{host}}/books?page=1&limit=3
+
+### page ไม่ถูกต้อง - คาดหวัง 400 พร้อม errors.field=page
+GET {{host}}/books?page=0
+
+### limit เกินขอบเขต - คาดหวัง 400 พร้อม errors.field=limit
+GET {{host}}/books?limit=100
+
+### หมวดหมู่ไม่อยู่ในรายการ - คาดหวัง 400 พร้อม errors.field=category
+GET {{host}}/books?category=unknown
+
+### ค้นหาด้วยข้อความว่าง - คาดหวัง 400
+GET {{host}}/books/search?q=%20%20
+
+### ทดลองที่ 1: ส่ง price เป็นข้อความ และส่ง year เป็นค่าติดลบ
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "ผู้ทดสอบ",
+  "category": "unknown_cat",
+  "price": "แพงมาก",
+  "year": -99
+}
+
+### ทดลองที่ 2: แอบส่งเขตข้อมูล id และ isVerified เข้ามาพร้อมข้อมูลหนังสือ
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือแทรกแซงรหัส",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 300,
+  "year": 2567,
+  "isVerified": true
+}
+
+### PATCH ว่าง - คาดหวัง 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### PATCH ที่ส่ง id - คาดหวัง 400 พร้อม errors สำหรับคีย์ที่ไม่รู้จักและ body ว่าง
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### Route parameter ไม่ใช่จำนวนเต็ม - คาดหวัง 400 จาก ParseIntPipe
+GET {{host}}/books/abc
+
+### ไม่พบหนังสือ - คาดหวัง 404
+GET {{host}}/books/99
